@@ -12,7 +12,9 @@
   "dependencies": {
     "@calisthenics/shared": "^0.1.0",
     "@mantine/core": "^9.8.2",
+    "@mantine/dates": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
+    "dayjs": "^1.11.23",
     "i18next": "^27.2.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

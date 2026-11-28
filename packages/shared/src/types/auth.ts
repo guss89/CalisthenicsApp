@@ -30,4 +30,6 @@ export interface RegisterRequest {
   email: string;
   phone: string;
   password: string;
+  // La API lo guarda tal cual: el registro público siempre envía CLIENT.
+  role: Role;
 }

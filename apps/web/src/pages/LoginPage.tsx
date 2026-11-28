@@ -7,13 +7,17 @@ import { login } from '../api/auth';
 import { ApiError } from '../api/http';
 import { useAuth } from '../auth/useAuth';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { colorTokens } from '../theme';
 
 export function LoginPage() {
   const { session, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const state = location.state as { from?: string; registered?: boolean } | null;
+  const from = state?.from ?? '/';
+  // Llega desde el registro: la cuenta se creó y todavía no hay sesión.
+  const registered = state?.registered === true;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,8 +61,10 @@ export function LoginPage() {
           <Stack>
             <Title order={2}>{t('auth.loginTitle')}</Title>
 
+            {registered && <Alert color={colorTokens.success}>{t('auth.registered')}</Alert>}
+
             {error && (
-              <Alert color="red" role="alert">
+              <Alert color={colorTokens.danger} role="alert">
                 {error}
               </Alert>
             )}
@@ -68,6 +74,7 @@ export function LoginPage() {
               type="email"
               autoComplete="email"
               required
+              disabled={submitting}
               value={email}
               onChange={(event) => setEmail(event.currentTarget.value)}
             />
@@ -77,6 +84,7 @@ export function LoginPage() {
               autoComplete="current-password"
               required
               minLength={8}
+              disabled={submitting}
               value={password}
               onChange={(event) => setPassword(event.currentTarget.value)}
             />

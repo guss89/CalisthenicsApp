@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, Container, PasswordInput, Paper, Stack, TextInput, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Container, PasswordInput, Paper, Progress, Stack, Text, TextInput, Title } from '@mantine/core';
 import type { RegisterRequest } from '@calisthenics/shared';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,10 @@ import { Link, useNavigate } from 'react-router';
 import { register } from '../api/auth';
 import { ApiError } from '../api/http';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { colorTokens } from '../theme';
+
+// Longitud mínima de contraseña que exige la API (@Size(min = 8)).
+const MIN_PASSWORD_LENGTH = 8;
 
 const emptyForm: RegisterRequest = {
   name: '',
@@ -14,6 +18,8 @@ const emptyForm: RegisterRequest = {
   email: '',
   phone: '',
   password: '',
+  // El rol no se elige en el registro público: siempre es CLIENT.
+  role: 'CLIENT',
 };
 
 export function RegisterPage() {
@@ -33,7 +39,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register(form);
-      navigate('/login', { replace: true });
+      navigate('/login', { replace: true, state: { registered: true } });
     } catch (err) {
       // La API devuelve texto plano para correos o usuarios duplicados.
       setError(err instanceof ApiError && err.status < 500 ? err.message : t('auth.registerError'));
@@ -41,6 +47,8 @@ export function RegisterPage() {
       setSubmitting(false);
     }
   }
+
+  const passwordLength = form.password.length;
 
   return (
     <Container size="xs" py="xl">
@@ -53,19 +61,32 @@ export function RegisterPage() {
             <Title order={2}>{t('auth.registerTitle')}</Title>
 
             {error && (
-              <Alert color="red" role="alert">
+              <Alert color={colorTokens.danger} role="alert">
                 {error}
               </Alert>
             )}
 
-            <TextInput label={t('auth.name')} required value={form.name} onChange={(e) => updateField('name', e.currentTarget.value)} />
-            <TextInput label={t('auth.lastName')} required value={form.lastName} onChange={(e) => updateField('lastName', e.currentTarget.value)} />
+            <TextInput
+              label={t('auth.name')}
+              required
+              disabled={submitting}
+              value={form.name}
+              onChange={(e) => updateField('name', e.currentTarget.value)}
+            />
+            <TextInput
+              label={t('auth.lastName')}
+              required
+              disabled={submitting}
+              value={form.lastName}
+              onChange={(e) => updateField('lastName', e.currentTarget.value)}
+            />
             <TextInput
               label={t('auth.username')}
               description={t('auth.usernameDescription')}
               required
               minLength={4}
               maxLength={20}
+              disabled={submitting}
               value={form.username}
               onChange={(e) => updateField('username', e.currentTarget.value)}
             />
@@ -74,19 +95,40 @@ export function RegisterPage() {
               type="email"
               autoComplete="email"
               required
+              disabled={submitting}
               value={form.email}
               onChange={(e) => updateField('email', e.currentTarget.value)}
             />
-            <TextInput label={t('auth.phone')} type="tel" required value={form.phone} onChange={(e) => updateField('phone', e.currentTarget.value)} />
+            <TextInput
+              label={t('auth.phone')}
+              type="tel"
+              required
+              disabled={submitting}
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.currentTarget.value)}
+            />
             <PasswordInput
               label={t('auth.password')}
               description={t('auth.passwordNewDescription')}
               autoComplete="new-password"
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
+              disabled={submitting}
               value={form.password}
               onChange={(e) => updateField('password', e.currentTarget.value)}
             />
+            {/* Indicador simple basado solo en la longitud, la única regla de la API. */}
+            <Stack gap={4}>
+              <Progress
+                value={Math.min(passwordLength / MIN_PASSWORD_LENGTH, 1) * 100}
+                color={passwordLength >= MIN_PASSWORD_LENGTH ? colorTokens.success : colorTokens.neutral}
+                size="xs"
+                aria-hidden
+              />
+              <Text size="xs" c="dimmed">
+                {t('auth.passwordLength', { current: passwordLength, min: MIN_PASSWORD_LENGTH })}
+              </Text>
+            </Stack>
 
             <Button type="submit" loading={submitting} fullWidth>
               {t('auth.registerSubmit')}

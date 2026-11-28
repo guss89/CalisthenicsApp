@@ -2,8 +2,11 @@ import { Alert, Button, Group, Modal, NumberInput, Select, Stack, Text, TextInpu
 import type { ClientProfile, ClientProfileRequest, UserResponse } from '@calisthenics/shared';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DateInput } from '@mantine/dates';
 import { createClient, updateClient } from '../../api/clients';
-import { errorMessage } from '../../api/http';
+import { ApiError, errorMessage } from '../../api/http';
+import { colorTokens } from '../../theme';
+import { todayIso } from '../../utils/dates';
 
 interface ClientFormModalProps {
   token: string;
@@ -32,9 +35,6 @@ function validMeasure(value: number | null): boolean {
   return value === null || (value > 0 && value <= MAX_MEASURE);
 }
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 type FormErrors = Partial<Record<'userId' | 'birthDate' | 'weight' | 'height', string>>;
 
@@ -108,7 +108,9 @@ export function ClientFormModal({
       }
       onSaved();
     } catch (error) {
-      setSubmitError(errorMessage(error, t('clients.saveError')));
+      // 409: el usuario ya tiene perfil de cliente.
+      const duplicate = error instanceof ApiError && error.status === 409;
+      setSubmitError(duplicate ? t('clients.alreadyHasProfile') : errorMessage(error, t('clients.saveError')));
     } finally {
       setSubmitting(false);
     }
@@ -118,12 +120,12 @@ export function ClientFormModal({
     <Modal opened onClose={onClose} title={isEdit ? t('clients.titleEdit') : t('clients.titleNew')} centered>
       <form onSubmit={handleSubmit}>
         <Stack>
-          {submitError && <Alert color="red">{submitError}</Alert>}
+          {submitError && <Alert color={colorTokens.danger}>{submitError}</Alert>}
 
           {isEdit ? (
             <TextInput label={t('clients.clientLabel')} value={clientLabel} readOnly />
           ) : users === null ? (
-            <Alert color="yellow">{t('clients.onlyAdminAssigns')}</Alert>
+            <Alert color={colorTokens.warning}>{t('clients.onlyAdminAssigns')}</Alert>
           ) : candidates.length === 0 ? (
             <Text c="dimmed">{t('clients.noCandidates')}</Text>
           ) : (
@@ -139,12 +141,12 @@ export function ClientFormModal({
             />
           )}
 
-          <TextInput
+          <DateInput
             label={t('clients.birthDate')}
-            type="date"
-            max={todayIso()}
-            value={birthDate}
-            onChange={(event) => setBirthDate(event.currentTarget.value)}
+            valueFormat="YYYY-MM-DD"
+            maxDate={todayIso()}
+            value={birthDate || null}
+            onChange={(value) => setBirthDate(value ?? '')}
             error={errors.birthDate}
           />
 

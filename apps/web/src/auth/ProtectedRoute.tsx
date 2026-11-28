@@ -1,5 +1,6 @@
 import type { Role } from '@calisthenics/shared';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { Forbidden } from '../components/common/Forbidden';
 import { useAuth } from './useAuth';
 
 interface ProtectedRouteProps {
@@ -16,7 +17,7 @@ export function ProtectedRoute({ roles }: ProtectedRouteProps) {
   }
 
   if (roles && !roles.includes(session.role)) {
-    return <Navigate to="/" replace />;
+    return <Forbidden />;
   }
 
   return <Outlet />;
