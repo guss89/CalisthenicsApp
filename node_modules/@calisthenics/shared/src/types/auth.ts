@@ -17,3 +17,17 @@ export interface UserResponse {
   active: boolean;
   createdAt: string;
 }
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  lastName: string;
+  username: string;
+  email: string;
+  phone: string;
+  password: string;
+}

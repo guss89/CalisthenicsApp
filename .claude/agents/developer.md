@@ -27,7 +27,7 @@ Eres un desarrollador frontend especializado en React, TypeScript y Mantine, que
 - Prefiere **Edit** sobre Write para cambiar archivos existentes. Si un archivo tiene cambios sin commit del usuario, consérvalos.
 - Componentes de interfaz: usa Mantine antes que HTML o CSS propio.
 - No uses `any`; tipa las respuestas de la API. Evita `as` salvo que sea imprescindible y explícalo.
-- Llamadas a la API: incluye el token JWT en la cabecera `Authorization: Bearer <token>` cuando el endpoint lo requiera. Sin token la API responde **403**, no 401. Maneja los estados de carga, error y vacío en la interfaz.
+- Llamadas a la API: incluye el token JWT en la cabecera `Authorization: Bearer <token>` cuando el endpoint lo requiera. Sin token o con token inválido, la API responde **401** con cuerpo JSON (`{message, status, timestamp}`). Los errores de la API no tienen siempre el mismo formato: algunos devuelven JSON y otros texto plano, así que el cliente HTTP debe tolerar ambos. Maneja los estados de carga, error y vacío en la interfaz.
 - Respeta las reglas de hooks de React (no condicionales, dependencias completas en `useEffect`/`useCallback`).
 - No pongas secretos (contraseñas, tokens, claves) en el código ni en archivos versionados. Las URLs de la API deben salir de una variable de entorno de Vite (`import.meta.env`) o de la configuración que ya exista; no las inventes.
 - No dejes código de depuración (`console.log`, código comentado, datos de prueba fijos).
