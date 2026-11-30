@@ -10,6 +10,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { useLoad } from '../hooks/useLoad';
 import { colorTokens } from '../theme';
 import { formatDate } from '../utils/dates';
+import { sortByPosition } from '../utils/routineOrder';
 
 // Vista del cliente: solo lectura. Filtra por su userId porque la API no tiene filtro en client-routine.
 export function MyRoutinePage() {
@@ -36,10 +37,7 @@ export function MyRoutinePage() {
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
   const current = mine[0] ?? null;
   const routine = current ? data?.routines.find((r) => r.id === current.routineId) ?? null : null;
-  // Orden provisional: id ascendente. La API no tiene campo de orden.
-  const exercises = current
-    ? (data?.routineExercises ?? []).filter((re) => re.routineId === current.routineId).sort((a, b) => a.id - b.id)
-    : [];
+  const exercises = current ? sortByPosition((data?.routineExercises ?? []).filter((re) => re.routineId === current.routineId)) : [];
   const exerciseName = (exerciseId: number) => data?.exercises.find((e) => e.id === exerciseId)?.name ?? '—';
 
   return (

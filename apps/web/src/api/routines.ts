@@ -3,6 +3,7 @@ import type {
   ClientRoutineRequest,
   Routine,
   RoutineExercise,
+  RoutineExerciseReorderRequest,
   RoutineExerciseRequest,
   RoutineRequest,
 } from '@calisthenics/shared';
@@ -26,6 +27,13 @@ export const routineExercisesApi = {
   create: (token: string, body: RoutineExerciseRequest) =>
     apiRequest<RoutineExercise>(ROUTINE_EXERCISES, { method: 'POST', body, token }),
   remove: (token: string, id: number) => apiRequest<void>(`${ROUTINE_EXERCISES}/${id}`, { method: 'DELETE', token }),
+  // Solo ADMIN. ids: todos los ejercicios de la rutina, en el orden nuevo.
+  reorder: (token: string, routineId: number, ids: number[]) =>
+    apiRequest<RoutineExercise[]>(`${ROUTINE_EXERCISES}/routine/${routineId}/reorder`, {
+      method: 'PUT',
+      body: { ids } satisfies RoutineExerciseReorderRequest,
+      token,
+    }),
 };
 
 export const clientRoutinesApi = {

@@ -11,7 +11,7 @@ export interface RoutineRequest {
   typeRoutineId: number;
 }
 
-// La API no tiene campo de orden: el orden provisional es el id ascendente.
+// position: orden dentro de la rutina (1, 2, …). Puede ser null en filas anteriores al campo.
 export interface RoutineExercise {
   id: number;
   sets: number;
@@ -20,6 +20,11 @@ export interface RoutineExercise {
   bodyRegionId: number;
   exerciseId: number;
   routineId: number;
+  position: number | null;
+}
+
+export interface RoutineExerciseReorderRequest {
+  ids: number[];
 }
 
 export interface RoutineExerciseRequest {

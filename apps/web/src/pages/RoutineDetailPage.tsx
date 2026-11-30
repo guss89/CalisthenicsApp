@@ -1,5 +1,6 @@
-import { Alert, Anchor, Badge, Button, Group, Modal, NumberInput, Select, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Badge, Button, Group, Modal, NumberInput, Select, Stack, Text, Title } from '@mantine/core';
 import type { RoutineExercise, RoutineExerciseRequest } from '@calisthenics/shared';
+import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -12,6 +13,7 @@ import { DataState } from '../components/common/DataState';
 import { ResponsiveList } from '../components/common/ResponsiveList';
 import { useLoad } from '../hooks/useLoad';
 import { colorTokens } from '../theme';
+import { sortByPosition } from '../utils/routineOrder';
 
 // Paleta de regiones: color fijo por id, con los tokens de la paleta aprobada (docs/diseno-frontend/01).
 const REGION_COLORS = [colorTokens.primary, colorTokens.accent, colorTokens.warning, colorTokens.danger, colorTokens.neutral, colorTokens.success];
@@ -39,7 +41,11 @@ export function RoutineDetailPage() {
   const [toDelete, setToDelete] = useState<RoutineExercise | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [reordering, setReordering] = useState(false);
+  // Orden que devolvió el último reorder, válido solo mientras `data` sea el mismo objeto.
+  const [reordered, setReordered] = useState<{ source: unknown; rows: RoutineExercise[] } | null>(null);
 
+  const isAdmin = session?.role === 'ADMIN';
   const routine = data?.routines.find((r) => r.id === routineId) ?? null;
 
   if (data !== null && routine === null) {
@@ -53,8 +59,10 @@ export function RoutineDetailPage() {
     );
   }
 
-  // Orden provisional: id ascendente. La API no tiene campo de orden.
-  const rows = (data?.routineExercises ?? []).filter((re) => re.routineId === routineId).sort((a, b) => a.id - b.id);
+  const rows =
+    reordered && reordered.source === data
+      ? reordered.rows
+      : sortByPosition((data?.routineExercises ?? []).filter((re) => re.routineId === routineId));
   const exerciseName = (exerciseId: number) => data?.exercises.find((e) => e.id === exerciseId)?.name ?? '—';
   const region = (regionId: number) => data?.regions.find((r) => r.id === regionId);
 
@@ -76,6 +84,51 @@ export function RoutineDetailPage() {
     }
   }
 
+  // Intercambia el ejercicio con su vecino y manda el orden completo al back (solo ADMIN).
+  async function handleMove(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= rows.length) {
+      return;
+    }
+    const ids = rows.map((row) => row.id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    setReordering(true);
+    setActionError(null);
+    try {
+      const saved = await routineExercisesApi.reorder(token, routineId, ids);
+      setReordered({ source: data, rows: sortByPosition(saved) });
+      reload();
+    } catch (err) {
+      setActionError(errorMessage(err, t('routines.reorderError')));
+    } finally {
+      setReordering(false);
+    }
+  }
+
+  const moveButtons = (index: number) =>
+    isAdmin ? (
+      <Group gap={4} wrap="nowrap">
+        <ActionIcon
+          variant="light"
+          aria-label={t('routines.moveUp')}
+          title={t('routines.moveUp')}
+          disabled={reordering || index === 0}
+          onClick={() => handleMove(index, -1)}
+        >
+          <IconArrowUp size={16} stroke={2} aria-hidden="true" />
+        </ActionIcon>
+        <ActionIcon
+          variant="light"
+          aria-label={t('routines.moveDown')}
+          title={t('routines.moveDown')}
+          disabled={reordering || index === rows.length - 1}
+          onClick={() => handleMove(index, 1)}
+        >
+          <IconArrowDown size={16} stroke={2} aria-hidden="true" />
+        </ActionIcon>
+      </Group>
+    ) : null;
+
   return (
     <Stack>
       <Anchor component={Link} to="/rutinas" size="sm">
@@ -96,12 +149,8 @@ export function RoutineDetailPage() {
                 <Title order={2}>{routine.name}</Title>
                 <Text c="dimmed">{data.types.find((type) => type.id === routine.typeRoutineId)?.name ?? '—'}</Text>
               </Stack>
-              <Button onClick={() => setAddOpen(true)}>{t('routines.addExercise')}</Button>
+              {isAdmin && <Button onClick={() => setAddOpen(true)}>{t('routines.addExercise')}</Button>}
             </Group>
-
-            <Text size="sm" c="dimmed">
-              {t('routines.reorderPending')}
-            </Text>
 
             {actionError && <Alert color={colorTokens.danger}>{actionError}</Alert>}
 
@@ -125,15 +174,22 @@ export function RoutineDetailPage() {
                   { key: 'sets', header: t('routines.colSets'), align: 'right', cell: (row) => row.sets },
                   { key: 'reps', header: t('routines.colReps'), align: 'right', cell: (row) => row.reps },
                   { key: 'rest', header: t('routines.colRest'), align: 'right', cell: (row) => t('routines.restValue', { seconds: row.restSeconds }) },
-                  {
-                    key: 'actions',
-                    header: t('common.delete'),
-                    cell: (row) => (
-                      <Button size="xs" variant="light" color={colorTokens.danger} onClick={() => setToDelete(row)}>
-                        {t('common.delete')}
-                      </Button>
-                    ),
-                  },
+                  ...(isAdmin
+                    ? [{ key: 'move', header: t('routines.colMove'), cell: (row: RoutineExercise) => moveButtons(rows.indexOf(row)) }]
+                    : []),
+                  ...(isAdmin
+                    ? [
+                        {
+                          key: 'actions',
+                          header: t('common.delete'),
+                          cell: (row: RoutineExercise) => (
+                            <Button size="xs" variant="light" color={colorTokens.danger} onClick={() => setToDelete(row)}>
+                              {t('common.delete')}
+                            </Button>
+                          ),
+                        },
+                      ]
+                    : []),
                 ]}
                 card={(row) => (
                   <Stack gap="xs">
@@ -143,9 +199,14 @@ export function RoutineDetailPage() {
                     <Text size="sm">
                       {t('routines.summary', { sets: row.sets, reps: row.reps, rest: row.restSeconds })}
                     </Text>
-                    <Button size="xs" variant="light" color={colorTokens.danger} onClick={() => setToDelete(row)}>
-                      {t('common.delete')}
-                    </Button>
+                    {isAdmin && (
+                      <Group justify="space-between" wrap="nowrap">
+                        {moveButtons(rows.indexOf(row))}
+                        <Button size="xs" variant="light" color={colorTokens.danger} onClick={() => setToDelete(row)}>
+                          {t('common.delete')}
+                        </Button>
+                      </Group>
+                    )}
                   </Stack>
                 )}
               />
