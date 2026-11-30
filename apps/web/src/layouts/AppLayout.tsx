@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { CursesIcon, type CursesIconName } from '../components/common/CursesIcon';
+import { CursesLogo } from '../components/common/CursesLogo';
 
 interface NavItem {
   labelKey:
@@ -35,20 +37,22 @@ interface NavItem {
   roles?: Role[];
   // Sección de la barra lateral (docs/diseno-frontend/02). Se muestra un encabezado al cambiar de sección.
   section?: 'nav.operation' | 'nav.account' | 'nav.catalogs';
+  // Icono de la marca CURSES (CURSES-tema-animaciones-iconos.md, sección 6.2). 'logo' = cráneo.
+  icon: CursesIconName | 'logo';
 }
 
 const navItems: NavItem[] = [
-  { labelKey: 'nav.home', to: '/' },
-  { labelKey: 'nav.users', to: '/usuarios', roles: ['ADMIN'], section: 'nav.operation' },
-  { labelKey: 'nav.clients', to: '/clientes', roles: ['ADMIN', 'COACH'], section: 'nav.operation' },
-  { labelKey: 'nav.plans', to: '/planes', roles: ['ADMIN'], section: 'nav.operation' },
-  { labelKey: 'nav.memberships', to: '/membresias', roles: ['ADMIN'], section: 'nav.operation' },
-  { labelKey: 'nav.payments', to: '/pagos', roles: ['ADMIN'], section: 'nav.operation' },
-  { labelKey: 'nav.routines', to: '/rutinas', roles: ['ADMIN', 'COACH'], section: 'nav.operation' },
-  { labelKey: 'nav.catalogs', to: '/catalogos', roles: ['ADMIN', 'COACH'], section: 'nav.catalogs' },
-  { labelKey: 'nav.myMembership', to: '/mi-membresia', roles: ['CLIENT'], section: 'nav.account' },
-  { labelKey: 'nav.myRoutine', to: '/mi-rutina', roles: ['CLIENT'], section: 'nav.account' },
-  { labelKey: 'nav.myProgress', to: '/mi-progreso', roles: ['CLIENT'], section: 'nav.account' },
+  { labelKey: 'nav.home', to: '/', icon: 'logo' },
+  { labelKey: 'nav.users', to: '/usuarios', roles: ['ADMIN'], section: 'nav.operation', icon: 'usuarios' },
+  { labelKey: 'nav.clients', to: '/clientes', roles: ['ADMIN', 'COACH'], section: 'nav.operation', icon: 'clientes' },
+  { labelKey: 'nav.plans', to: '/planes', roles: ['ADMIN'], section: 'nav.operation', icon: 'planes' },
+  { labelKey: 'nav.memberships', to: '/membresias', roles: ['ADMIN'], section: 'nav.operation', icon: 'membresia' },
+  { labelKey: 'nav.payments', to: '/pagos', roles: ['ADMIN'], section: 'nav.operation', icon: 'pagos' },
+  { labelKey: 'nav.routines', to: '/rutinas', roles: ['ADMIN', 'COACH'], section: 'nav.operation', icon: 'rutina' },
+  { labelKey: 'nav.catalogs', to: '/catalogos', roles: ['ADMIN', 'COACH'], section: 'nav.catalogs', icon: 'catalogos' },
+  { labelKey: 'nav.myMembership', to: '/mi-membresia', roles: ['CLIENT'], section: 'nav.account', icon: 'membresia' },
+  { labelKey: 'nav.myRoutine', to: '/mi-rutina', roles: ['CLIENT'], section: 'nav.account', icon: 'dominadas' },
+  { labelKey: 'nav.myProgress', to: '/mi-progreso', roles: ['CLIENT'], section: 'nav.account', icon: 'progreso' },
 ];
 
 export function AppLayout() {
@@ -93,6 +97,7 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
+        <CursesLogo size={36} className="curses-logo-float" />
         {visibleItems.map((item, index) => {
           const startsSection = item.section !== undefined && item.section !== visibleItems[index - 1]?.section;
           return (
@@ -107,6 +112,13 @@ export function AppLayout() {
                 to={item.to}
                 end={item.to === '/'}
                 label={t(item.labelKey)}
+                leftSection={
+                  item.icon === 'logo' ? (
+                    <CursesLogo size={22} withWordmark={false} />
+                  ) : (
+                    <CursesIcon name={item.icon} size={18} />
+                  )
+                }
                 onClick={close}
               />
             </Fragment>

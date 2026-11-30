@@ -1,0 +1,121 @@
+/* CURSES: animaciones, foco visible y utilidades de marca. Importado desde main.tsx. */
+/* ============ CURSES · animaciones ============ */
+
+/* Sin animaciones ni desplazamientos si el usuario lo pide (prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  .curses-enter,
+  .curses-stagger > *,
+  .curses-logo-float,
+  .curses-logo-glow,
+  .curses-shimmer::before,
+  .curses-progress-fill {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada de tarjetas y bloques: subida suave. "backwards" (no "both") para que,
+     al terminar, el hover de .curses-card siga funcionando. */
+  @keyframes curses-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .curses-enter {
+    animation: curses-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Entradas en cascada para grids de indicadores */
+  .curses-stagger > * {
+    animation: curses-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .curses-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .curses-stagger > *:nth-child(2) { animation-delay: 80ms; }
+  .curses-stagger > *:nth-child(3) { animation-delay: 160ms; }
+  .curses-stagger > *:nth-child(4) { animation-delay: 240ms; }
+  .curses-stagger > *:nth-child(5) { animation-delay: 320ms; }
+  .curses-stagger > *:nth-child(6) { animation-delay: 400ms; }
+
+  /* Cráneo flotando */
+  @keyframes curses-skull-float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-6px) rotate(2deg); }
+  }
+  .curses-logo-float {
+    animation: curses-skull-float 4s ease-in-out infinite;
+  }
+
+  /* Brillo naranja pulsante detrás del logo (color desde el tema, no hex fijo) */
+  @keyframes curses-glow {
+    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+    50%      { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--mantine-color-curses-5) 55%, transparent)); }
+  }
+  .curses-logo-glow {
+    animation: curses-glow 3s ease-in-out infinite;
+  }
+
+  /* Destello que recorre el degradado de marca. Va en ::before para no pisar el fondo del elemento. */
+  @keyframes curses-shimmer {
+    from { background-position: -200% 0; }
+    to   { background-position: 200% 0; }
+  }
+  .curses-shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .curses-shimmer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      110deg,
+      transparent 35%,
+      color-mix(in srgb, var(--mantine-color-curses-0) 25%, transparent) 50%,
+      transparent 65%
+    );
+    background-size: 200% 100%;
+    animation: curses-shimmer 6s linear infinite;
+  }
+
+  /* Relleno de barras de progreso con la marca */
+  @keyframes curses-fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .curses-progress-fill {
+    transform-origin: left center;
+    animation: curses-fill 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+/* Tarjetas: elevación al pasar el cursor */
+.curses-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.curses-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mantine-shadow-md);
+  border-color: var(--mantine-color-curses-5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .curses-card:hover { transform: none; }
+}
+
+/* Botones: pulsación con retroalimentación */
+.curses-btn {
+  transition: transform 0.12s ease, filter 0.2s ease;
+}
+.curses-btn:hover { filter: brightness(1.08); }
+.curses-btn:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .curses-btn:active { transform: none; }
+}
+
+/* Foco visible (regla 5) */
+:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

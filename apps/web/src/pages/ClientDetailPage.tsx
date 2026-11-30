@@ -356,7 +356,7 @@ function ClientDetailContent(props: ClientDetailContentProps) {
             {clientRoutines === null && <Alert color={colorTokens.warning}>{t('clientRoutines.loadError')}</Alert>}
 
             {activeRoutine && (
-              <Paper withBorder p="md" style={{ borderColor: colorTokens.accent }}>
+              <Paper withBorder p="md" style={{ borderColor: `var(--mantine-color-${colorTokens.accent}-6)` }}>
                 <Stack gap={4}>
                   <Text size="sm" c="dimmed">
                     {t('clientRoutines.activeNow')}

@@ -7,6 +7,7 @@ import { login } from '../api/auth';
 import { ApiError } from '../api/http';
 import { useAuth } from '../auth/useAuth';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { CursesLogo } from '../components/common/CursesLogo';
 import { colorTokens } from '../theme';
 
 export function LoginPage() {
@@ -55,6 +56,9 @@ export function LoginPage() {
     <Container size="xs" py="xl">
       <Stack align="flex-end" mb="sm">
         <LanguageSwitcher />
+      </Stack>
+      <Stack align="center" mb="md">
+        <CursesLogo size={96} withWordmark={false} className="curses-logo-float" />
       </Stack>
       <Paper withBorder shadow="md" p="xl" radius="md">
         <form onSubmit={handleSubmit}>

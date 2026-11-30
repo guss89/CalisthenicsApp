@@ -1,4 +1,5 @@
-import { Anchor, Stack, Text, Title, Paper, SimpleGrid } from '@mantine/core';
+import { Anchor, Box, Stack, Text, Title, Paper, SimpleGrid } from '@mantine/core';
+import { brandGradient } from '../theme';
 import type { Role } from '@calisthenics/shared';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,10 +20,18 @@ export function HomePage() {
 
   return (
     <Stack>
-      <Title order={2}>{t('home.welcome')}</Title>
-      {session && (
-        <Text c="dimmed">{t('home.loggedInAs', { role: t(`roles.${session.role as Role}`) })}</Text>
-      )}
+      {/* Cabecera de marca: degradado de tema (texto blanco/curses.0 cumplen contraste sobre él). */}
+      <Box
+        className="curses-enter curses-shimmer"
+        p="xl"
+        style={{ background: brandGradient, borderRadius: 'var(--mantine-radius-lg)' }}
+      >
+        <Title order={2} c="white">{t('home.welcome')}</Title>
+        {session && (
+          <Text c="curses.0">{t('home.loggedInAs', { role: t(`roles.${session.role as Role}`) })}</Text>
+        )}
+      </Box>
+
       {/* Solo ADMIN: la API devuelve a COACH solo sus propias evaluaciones, así que el resumen no sería fiable. */}
       {session?.role === 'ADMIN' && <CoachReview />}
     </Stack>
@@ -69,7 +78,7 @@ function CoachReview() {
   };
 
   return (
-    <Paper withBorder p="md">
+    <Paper withBorder p="md" className="curses-card">
       <Stack gap="sm">
         <Title order={4}>{t('evaluations.reviewTitle')}</Title>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
