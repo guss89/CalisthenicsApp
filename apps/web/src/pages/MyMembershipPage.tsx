@@ -93,14 +93,14 @@ export function MyMembershipPage() {
             getKey={(payment) => payment.id}
             columns={[
               { key: 'date', header: t('payments.colDate'), cell: (p) => formatDate(p.paymentDate, language) },
-              { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, DEFAULT_CURRENCY, language) },
+              { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language) },
               { key: 'method', header: t('payments.colMethod'), cell: (p) => p.paymentMethod ?? '—' },
               { key: 'status', header: t('payments.colStatus'), cell: (p) => <PaymentStatusBadge status={p.status} /> },
             ]}
             card={(p) => (
               <Stack gap="xs">
                 <Group justify="space-between" wrap="nowrap">
-                  <Text fw={500}>{formatCurrency(p.amount, DEFAULT_CURRENCY, language)}</Text>
+                  <Text fw={500}>{formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language)}</Text>
                   <PaymentStatusBadge status={p.status} />
                 </Group>
                 <Text size="sm" c="dimmed">

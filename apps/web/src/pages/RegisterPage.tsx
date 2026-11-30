@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { register } from '../api/auth';
-import { ApiError } from '../api/http';
+import { errorMessage } from '../api/http';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { colorTokens } from '../theme';
 
@@ -41,8 +41,7 @@ export function RegisterPage() {
       await register(form);
       navigate('/login', { replace: true, state: { registered: true } });
     } catch (err) {
-      // La API devuelve texto plano para correos o usuarios duplicados.
-      setError(err instanceof ApiError && err.status < 500 ? err.message : t('auth.registerError'));
+      setError(errorMessage(err, t('auth.registerError')));
     } finally {
       setSubmitting(false);
     }

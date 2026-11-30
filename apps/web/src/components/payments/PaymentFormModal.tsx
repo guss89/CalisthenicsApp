@@ -7,6 +7,7 @@ import { createPayment } from '../../api/clientPayments';
 import { errorMessage } from '../../api/http';
 import { todayIso } from '../../utils/dates';
 import { colorTokens } from '../../theme';
+import { CURRENCIES, DEFAULT_CURRENCY, type Currency } from '../../config/currency';
 import type { SelectOption } from '../memberships/MembershipFormModal';
 
 interface PaymentFormModalProps {
@@ -16,6 +17,8 @@ interface PaymentFormModalProps {
   memberships: ClientMembership[];
   // Texto de cada membresía en el selector (plan y fechas).
   membershipLabelOf: (membership: ClientMembership) => string;
+  // Moneda del plan de la membresía: el pago debe usar la misma (la API lo valida).
+  currencyOfMembership: (membership: ClientMembership) => Currency;
   // Si se indica, el cliente viene fijado (alta desde el detalle del cliente).
   presetUserId?: number;
   onClose: () => void;
@@ -29,6 +32,7 @@ export function PaymentFormModal({
   clientOptions,
   memberships,
   membershipLabelOf,
+  currencyOfMembership,
   presetUserId,
   onClose,
   onSaved,
@@ -38,6 +42,7 @@ export function PaymentFormModal({
   const [userId, setUserId] = useState<string | null>(presetUserId !== undefined ? String(presetUserId) : null);
   const [membershipId, setMembershipId] = useState<string | null>(null);
   const [amount, setAmount] = useState<number | string>('');
+  const [currency, setCurrency] = useState<Currency>(DEFAULT_CURRENCY);
   const [paymentDate, setPaymentDate] = useState(todayIso());
   const [method, setMethod] = useState('');
   const [status, setStatus] = useState<PaymentStatus>('PAID');
@@ -57,6 +62,14 @@ export function PaymentFormModal({
   );
 
   const statusOptions = PAYMENT_STATUSES.map((value) => ({ value, label: t(`payments.statuses.${value}`) }));
+
+  function chooseMembership(value: string | null) {
+    setMembershipId(value);
+    const membership = memberships.find((candidate) => String(candidate.id) === value);
+    if (membership) {
+      setCurrency(currencyOfMembership(membership));
+    }
+  }
 
   function chooseClient(value: string | null) {
     setUserId(value);
@@ -93,6 +106,7 @@ export function PaymentFormModal({
       userId: Number(userId),
       clientMembershipId: Number(membershipId),
       amount,
+      currency,
       paymentDate,
       paymentMethod: method.trim() || null,
       status,
@@ -137,10 +151,18 @@ export function PaymentFormModal({
             disabled={userId === null}
             data={membershipOptions}
             value={membershipId}
-            onChange={setMembershipId}
+            onChange={chooseMembership}
             error={errors.membership}
           />
           {userId !== null && !clientHasMemberships && <Text size="sm" c="dimmed">{t('payments.noMemberships')}</Text>}
+
+          <Select
+            label={t('payments.currency')}
+            description={t('payments.currencySameAsPlan')}
+            disabled
+            data={CURRENCIES.map((value) => ({ value, label: value }))}
+            value={currency}
+          />
 
           <NumberInput
             label={t('payments.amount')}

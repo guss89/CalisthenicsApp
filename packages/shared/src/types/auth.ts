@@ -9,10 +9,10 @@ export interface LoginResponse {
 export interface UserResponse {
   id: number;
   name: string;
-  lastName: string;
+  lastName: string | null;
   username: string;
   email: string;
-  phone: string;
+  phone: string | null;
   role: Role;
   active: boolean;
   createdAt: string;

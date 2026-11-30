@@ -85,10 +85,6 @@ export function PlansPage() {
         <Button onClick={() => setForm('new')}>{t('plans.newPlan')}</Button>
       </Group>
 
-      <Text size="sm" c="dimmed">
-        {t('plans.currencyPending')}
-      </Text>
-
       {actionError && <Alert color={colorTokens.danger}>{actionError}</Alert>}
 
       <DataState
@@ -104,7 +100,7 @@ export function PlansPage() {
           getKey={(plan) => plan.id}
           columns={[
             { key: 'name', header: t('plans.name'), cell: (plan) => plan.name },
-            { key: 'price', header: t('plans.price'), align: 'right', cell: (plan) => formatCurrency(plan.price, DEFAULT_CURRENCY, language) },
+            { key: 'price', header: t('plans.price'), align: 'right', cell: (plan) => formatCurrency(plan.price, plan.currency ?? DEFAULT_CURRENCY, language) },
             { key: 'days', header: t('plans.durationDays'), align: 'right', cell: (plan) => t('plans.durationValue', { days: plan.durationDays }) },
             { key: 'members', header: t('plans.members'), align: 'right', cell: (plan) => membersByPlan.get(plan.id) ?? 0 },
             { key: 'actions', header: t('plans.colActions'), cell: actions },
@@ -112,7 +108,7 @@ export function PlansPage() {
           card={(plan) => (
             <Stack gap="xs">
               <Text fw={500}>{plan.name}</Text>
-              <Text size="sm">{formatCurrency(plan.price, DEFAULT_CURRENCY, language)}</Text>
+              <Text size="sm">{formatCurrency(plan.price, plan.currency ?? DEFAULT_CURRENCY, language)}</Text>
               <Text size="sm" c="dimmed">
                 {t('plans.durationValue', { days: plan.durationDays })} · {t('plans.members')}: {membersByPlan.get(plan.id) ?? 0}
               </Text>

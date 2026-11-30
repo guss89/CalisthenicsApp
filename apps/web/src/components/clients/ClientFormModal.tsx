@@ -7,6 +7,7 @@ import { createClient, updateClient } from '../../api/clients';
 import { ApiError, errorMessage } from '../../api/http';
 import { colorTokens } from '../../theme';
 import { todayIso } from '../../utils/dates';
+import { fullName } from '../../utils/names';
 
 interface ClientFormModalProps {
   token: string;
@@ -62,7 +63,7 @@ export function ClientFormModal({
   const candidates = (users ?? []).filter((user) => user.role === 'CLIENT' && !takenUserIds.has(user.id));
   const candidateOptions = candidates.map((user) => ({
     value: String(user.id),
-    label: `${user.name} ${user.lastName ?? ''} (${user.email})`.trim(),
+    label: `${fullName(user)} (${user.email})`,
   }));
 
   const canCreate = users !== null && candidates.length > 0;

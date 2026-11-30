@@ -37,6 +37,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { useLoad } from '../hooks/useLoad';
 import { colorTokens } from '../theme';
 import { ageOn, daysBetween, formatDate, todayIso } from '../utils/dates';
+import { fullName } from '../utils/names';
 
 // Detalle de cliente. ADMIN puede editar y registrar; COACH lo ve en modo lectura.
 export function ClientDetailPage() {
@@ -166,7 +167,7 @@ function ClientDetailContent(props: ClientDetailContentProps) {
   const [assignOpen, setAssignOpen] = useState(false);
 
   const user = users?.find((candidate) => candidate.id === profile.userId);
-  const label = user ? `${user.name} ${user.lastName}`.trim() : t('clients.userFallback', { id: profile.userId });
+  const label = user ? fullName(user) : t('clients.userFallback', { id: profile.userId });
   const email = user?.email ?? '—';
   const today = todayIso();
 
@@ -322,7 +323,7 @@ function ClientDetailContent(props: ClientDetailContentProps) {
                 getKey={(p) => p.id}
                 columns={[
                   { key: 'date', header: t('payments.colDate'), cell: (p) => formatDate(p.paymentDate, language) },
-                  { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, DEFAULT_CURRENCY, language) },
+                  { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language) },
                   { key: 'method', header: t('payments.colMethod'), cell: (p) => p.paymentMethod ?? '—' },
                   { key: 'status', header: t('payments.colStatus'), cell: (p) => <PaymentStatusBadge status={p.status} /> },
                   { key: 'reference', header: t('payments.colReference'), cell: (p) => p.reference ?? '—' },
@@ -330,7 +331,7 @@ function ClientDetailContent(props: ClientDetailContentProps) {
                 card={(p) => (
                   <Stack gap="xs">
                     <Group justify="space-between" wrap="nowrap">
-                      <Text fw={500}>{formatCurrency(p.amount, DEFAULT_CURRENCY, language)}</Text>
+                      <Text fw={500}>{formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language)}</Text>
                       <PaymentStatusBadge status={p.status} />
                     </Group>
                     <Text size="sm" c="dimmed">
@@ -460,6 +461,7 @@ function ClientDetailContent(props: ClientDetailContentProps) {
           clientOptions={clientOptions}
           memberships={memberships}
           membershipLabelOf={membershipLabel}
+          currencyOfMembership={(m) => plans.find((plan) => plan.id === m.membershipPlanId)?.currency ?? DEFAULT_CURRENCY}
           presetUserId={profile.userId}
           onClose={() => setPaymentFormOpen(false)}
           onSaved={() => {

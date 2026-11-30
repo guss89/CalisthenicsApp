@@ -4,6 +4,8 @@ export type PaymentStatus = 'PAID' | 'PENDING';
 export interface ClientPayment {
   id: number;
   amount: number;
+  // Moneda del importe ('MXN' | 'USD'). Opcional hasta que la API la exponga.
+  currency?: 'MXN' | 'USD';
   paymentMethod: string | null;
   paymentDate: string;
   status: PaymentStatus;
@@ -18,6 +20,8 @@ export interface ClientPaymentRequest {
   userId: number;
   clientMembershipId: number;
   amount: number;
+  // Moneda del importe ('MXN' | 'USD'). Opcional hasta que la API la exponga.
+  currency?: 'MXN' | 'USD';
   paymentDate: string;
   paymentMethod: string | null;
   // Si no se envía, la API lo guarda como PAID.

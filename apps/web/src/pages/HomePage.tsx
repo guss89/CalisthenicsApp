@@ -13,6 +13,7 @@ import { DataState } from '../components/common/DataState';
 import { useLoad } from '../hooks/useLoad';
 import { todayIso } from '../utils/dates';
 import { coachReview } from '../utils/evaluations';
+import { fullName } from '../utils/names';
 
 export function HomePage() {
   const { session } = useAuth();
@@ -74,7 +75,7 @@ function CoachReview() {
   const review = coachReview(userIds, data.evaluations, todayIso());
   const label = (userId: number) => {
     const user = data.users?.find((u) => u.id === userId);
-    return user ? `${user.name} ${user.lastName}`.trim() : t('clients.userFallback', { id: userId });
+    return user ? fullName(user) : t('clients.userFallback', { id: userId });
   };
 
   return (

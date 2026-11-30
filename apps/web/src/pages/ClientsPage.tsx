@@ -14,6 +14,7 @@ import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
 import { DataState } from '../components/common/DataState';
 import { useLoad } from '../hooks/useLoad';
 import { colorTokens } from '../theme';
+import { fullName } from '../utils/names';
 
 // Estado del modal de alta/edición: null = cerrado, 'new' = alta, un cliente = edición.
 type FormState = { mode: 'new' } | { mode: 'edit'; client: ClientProfile } | null;
@@ -52,7 +53,7 @@ export function ClientsPage() {
   // Nombre visible de un cliente: el del usuario si se pudo cargar, o un texto de respaldo.
   function clientLabel(client: ClientProfile): string {
     const user = usersById.get(client.userId);
-    return user ? `${user.name} ${user.lastName ?? ''}`.trim() : t('clients.userFallback', { id: client.userId });
+    return user ? fullName(user) : t('clients.userFallback', { id: client.userId });
   }
 
   function clientEmail(client: ClientProfile): string {

@@ -1,9 +1,10 @@
-import { Alert, Button, Group, Modal, NumberInput, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Group, Modal, NumberInput, Select, Stack, Text, TextInput } from '@mantine/core';
 import type { MembershipPlan, MembershipPlanRequest } from '@calisthenics/shared';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPlan, updatePlan } from '../../api/membershipPlans';
 import { errorMessage } from '../../api/http';
+import { CURRENCIES, DEFAULT_CURRENCY, type Currency } from '../../config/currency';
 import { colorTokens } from '../../theme';
 
 // Reglas de la API (MembershipPlanRequest): name ≤ 100; price con @Digits(6, 2); durationDays > 0.
@@ -27,6 +28,7 @@ export function PlanFormModal({ token, plan, onClose, onSaved }: PlanFormModalPr
   const [name, setName] = useState(plan?.name ?? '');
   const [price, setPrice] = useState<number | string>(plan?.price ?? '');
   const [days, setDays] = useState<number | string>(plan?.durationDays ?? '');
+  const [currency, setCurrency] = useState<Currency>(plan?.currency ?? DEFAULT_CURRENCY);
   const [errors, setErrors] = useState<PlanFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -56,7 +58,7 @@ export function PlanFormModal({ token, plan, onClose, onSaved }: PlanFormModalPr
       return;
     }
 
-    const body: MembershipPlanRequest = { name: name.trim(), price: priceValue, durationDays: daysValue };
+    const body: MembershipPlanRequest = { name: name.trim(), price: priceValue, durationDays: daysValue, currency };
     setSubmitting(true);
     try {
       if (plan) {
@@ -85,6 +87,15 @@ export function PlanFormModal({ token, plan, onClose, onSaved }: PlanFormModalPr
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}
             error={errors.name}
+          />
+
+          <Select
+            label={t('plans.currency')}
+            required
+            allowDeselect={false}
+            data={CURRENCIES.map((value) => ({ value, label: value }))}
+            value={currency}
+            onChange={(value) => value && setCurrency(value as Currency)}
           />
 
           <NumberInput

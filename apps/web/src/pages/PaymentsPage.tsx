@@ -19,6 +19,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { useLoad } from '../hooks/useLoad';
 import { formatDate } from '../utils/dates';
 import { colorTokens } from '../theme';
+import { fullName } from '../utils/names';
 
 const ALL = 'ALL';
 
@@ -55,7 +56,7 @@ export function PaymentsPage() {
 
   function clientLabel(userId: number): string {
     const user = usersById.get(userId);
-    return user ? `${user.name} ${user.lastName ?? ''}`.trim() : t('clients.userFallback', { id: userId });
+    return user ? fullName(user) : t('clients.userFallback', { id: userId });
   }
 
   function membershipLabel(membershipId: number): string {
@@ -104,10 +105,6 @@ export function PaymentsPage() {
         <Button onClick={() => setFormOpen(true)}>{t('payments.newPayment')}</Button>
       </Group>
 
-      <Text size="sm" c="dimmed">
-        {t('payments.currencyPending')}
-      </Text>
-
       {actionError && <Alert color={colorTokens.danger}>{actionError}</Alert>}
 
       <Group grow>
@@ -153,7 +150,7 @@ export function PaymentsPage() {
             columns={[
               { key: 'date', header: t('payments.colDate'), cell: (p) => formatDate(p.paymentDate, language) },
               { key: 'client', header: t('payments.colClient'), cell: (p) => clientLabel(p.userId) },
-              { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, DEFAULT_CURRENCY, language) },
+              { key: 'amount', header: t('payments.colAmount'), align: 'right', cell: (p) => formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language) },
               { key: 'method', header: t('payments.colMethod'), cell: (p) => p.paymentMethod ?? '—' },
               { key: 'status', header: t('payments.colStatus'), cell: (p) => <PaymentStatusBadge status={p.status} /> },
               { key: 'reference', header: t('payments.colReference'), cell: (p) => p.reference ?? '—' },
@@ -173,7 +170,7 @@ export function PaymentsPage() {
                   <Text fw={500}>{clientLabel(p.userId)}</Text>
                   <PaymentStatusBadge status={p.status} />
                 </Group>
-                <Text size="sm">{formatCurrency(p.amount, DEFAULT_CURRENCY, language)}</Text>
+                <Text size="sm">{formatCurrency(p.amount, p.currency ?? DEFAULT_CURRENCY, language)}</Text>
                 <Text size="sm" c="dimmed">
                   {formatDate(p.paymentDate, language)} · {p.paymentMethod ?? '—'}
                 </Text>
@@ -192,6 +189,7 @@ export function PaymentsPage() {
           clientOptions={clientOptions}
           memberships={data?.memberships ?? []}
           membershipLabelOf={(membership) => membershipLabel(membership.id)}
+          currencyOfMembership={(membership) => planById.get(membership.membershipPlanId)?.currency ?? DEFAULT_CURRENCY}
           onClose={() => setFormOpen(false)}
           onSaved={() => {
             setFormOpen(false);
@@ -206,7 +204,7 @@ export function PaymentsPage() {
         message={
           toDelete
             ? t('payments.deleteConfirm', {
-                amount: formatCurrency(toDelete.amount, DEFAULT_CURRENCY, language),
+                amount: formatCurrency(toDelete.amount, toDelete.currency ?? DEFAULT_CURRENCY, language),
                 client: clientLabel(toDelete.userId),
                 date: formatDate(toDelete.paymentDate, language),
               })

@@ -16,6 +16,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { useLoad } from '../hooks/useLoad';
 import { formatDate, todayIso } from '../utils/dates';
 import { colorTokens } from '../theme';
+import { fullName } from '../utils/names';
 
 const STATUSES: MembershipStatus[] = ['ACTIVE', 'EXPIRED', 'CANCELLED'];
 const ALL = 'ALL';
@@ -49,7 +50,7 @@ export function MembershipsPage() {
 
   function clientLabel(userId: number): string {
     const user = usersById.get(userId);
-    return user ? `${user.name} ${user.lastName ?? ''}`.trim() : t('clients.userFallback', { id: userId });
+    return user ? fullName(user) : t('clients.userFallback', { id: userId });
   }
 
   const clientOptions = clients.map((client) => ({ value: String(client.userId), label: clientLabel(client.userId) }));

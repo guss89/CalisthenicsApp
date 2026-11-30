@@ -2,6 +2,7 @@ import { Badge, Box, Group, Paper, Stack, Table, Text } from '@mantine/core';
 import type { Role, UserResponse } from '@calisthenics/shared';
 import { useTranslation } from 'react-i18next';
 import { colorTokens } from '../../theme';
+import { fullName } from '../../utils/names';
 
 const roleColor: Record<Role, string> = {
   ADMIN: colorTokens.danger,
@@ -63,10 +64,10 @@ export function UserList({ users, onSelect }: UserListProps) {
                   }
                 }}
               >
-                <Table.Td>{`${user.name} ${user.lastName}`}</Table.Td>
+                <Table.Td>{fullName(user)}</Table.Td>
                 <Table.Td>{user.username}</Table.Td>
                 <Table.Td>{user.email}</Table.Td>
-                <Table.Td>{user.phone}</Table.Td>
+                <Table.Td>{user.phone || '—'}</Table.Td>
                 <Table.Td>
                   <RoleBadge role={user.role} />
                 </Table.Td>
@@ -92,7 +93,7 @@ export function UserList({ users, onSelect }: UserListProps) {
           >
             <Stack gap="xs">
               <Group justify="space-between" wrap="nowrap">
-                <Text fw={500}>{`${user.name} ${user.lastName}`}</Text>
+                <Text fw={500}>{fullName(user)}</Text>
                 <RoleBadge role={user.role} />
               </Group>
               <Text size="sm" c="dimmed">

@@ -7,12 +7,16 @@ export interface MembershipPlan {
   price: number;
   durationDays: number;
   createdAt: string | null;
+  // Moneda del importe ('MXN' | 'USD'). Opcional hasta que la API la exponga.
+  currency?: 'MXN' | 'USD';
 }
 
 export interface MembershipPlanRequest {
   name: string;
   price: number;
   durationDays: number;
+  // Moneda del importe ('MXN' | 'USD'). Opcional hasta que la API la exponga.
+  currency?: 'MXN' | 'USD';
 }
 
 // Respuesta de /api/v1/client-memberships. No trae el nombre del plan: se cruza con MembershipPlan.
